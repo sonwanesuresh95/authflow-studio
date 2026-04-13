@@ -6,6 +6,7 @@ __pycache__/
 # cursor
 .cursor/
 *.plan.md
+PLAN.md
 
 # C extensions
 *.so
