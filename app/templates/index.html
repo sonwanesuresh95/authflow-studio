@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuthFlow Studio</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brand: {
+            50: "#f3f6ff",
+            100: "#e8eeff",
+            500: "#4f6ef7",
+            600: "#3f5ce0",
+            700: "#334bb8"
+          }
+        }
+      }
+    }
+  }
+</script>
+</head>
+<body class="bg-slate-50 text-slate-800">
+    <main class="max-w-4xl mx-auto px-6 py-12">
+      <header class="mb-8">
+        <h1 class="text-3xl font-bold tracking-tight">AuthFlow Studio</h1>
+        <p class="mt-2 text-slate-600">
+          Portfolio MVP: Multi-authentication, authorization, and secure CRUD with FastAPI + SQLAlchemy.
+        </p>
+      </header>
+  
+      <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+        <h2 class="text-xl font-semibold mb-3">What this demonstrates</h2>
+        <ul class="space-y-2 text-slate-700">
+          <li>Session auth, JWT auth, refresh token flow, and Google OAuth</li>
+          <li>Task/Note CRUD with ownership authorization</li>
+          <li>Clean API contracts and recruiter-friendly demo UI</li>
+        </ul>
+      </section>
+  
+      <section class="flex flex-wrap gap-3">
+        <a href="/auth-lab" class="inline-flex items-center rounded-xl bg-brand-600 text-white px-4 py-2 font-medium hover:bg-brand-700">
+          Open Auth Lab
+        </a>
+        <a href="/docs" class="inline-flex items-center rounded-xl border border-slate-300 bg-white px-4 py-2 font-medium hover:bg-slate-100">
+          Open API Docs
+        </a>
+      </section>
+    </main>
+  </body>

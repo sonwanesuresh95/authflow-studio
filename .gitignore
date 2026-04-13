@@ -5,6 +5,7 @@ __pycache__/
 
 # cursor
 .cursor/
+*.plan.md
 
 # C extensions
 *.so
@@ -152,6 +153,7 @@ activemq-data/
 
 # Environments
 .env
+.env.example
 .envrc
 .venv
 env/
@@ -217,3 +219,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# sqlite database
+authflow.db

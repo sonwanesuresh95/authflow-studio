@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up - AuthFlow Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: "#f3f6ff",
+              100: "#e8eeff",
+              500: "#4f6ef7",
+              600: "#3f5ce0",
+              700: "#334bb8"
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50/40 to-white text-slate-800">
+  <main class="max-w-6xl mx-auto px-6 py-12">
+    <div class="grid md:grid-cols-2 gap-8 items-stretch">
+      <section class="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm">
+        <h1 class="text-2xl font-bold tracking-tight">Create your account</h1>
+        <p class="mt-2 text-slate-600">Start using AuthFlow Studio in a few seconds.</p>
+
+        <form id="signupForm" class="mt-6 space-y-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">Email</label>
+            <input
+              id="email"
+              type="email"
+              required
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              placeholder="you@example.com"
+              value="user@example.com"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">Password</label>
+            <input
+              id="password"
+              type="password"
+              required
+              minlength="6"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              placeholder="Create a password"
+              value="test123"
+            />
+            <button
+                type="button"
+                id="togglePassword"
+                class="absolute inset-y-0 right-2 my-auto h-8 px-3 rounded-lg border border-slate-300 bg-white text-xs font-medium hover:bg-slate-100"
+                onclick="togglePasswordVisibility('password', 'togglePassword')"
+                >
+                Show
+
+            <p class="text-xs text-slate-500 mt-1">Use at least 6 characters.</p>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 text-white py-2.5 font-semibold
+hover:from-brand-700 hover:to-indigo-700 transition-all duration-200
+shadow-[0_8px_20px_-8px_rgba(79,110,247,0.65)]"
+          >
+            Create account
+          </button>
+        </form>
+
+        <div class="my-5 flex items-center gap-3">
+          <div class="h-px bg-slate-200 flex-1"></div>
+          <span class="text-xs text-slate-500 uppercase tracking-wide">or</span>
+          <div class="h-px bg-slate-200 flex-1"></div>
+        </div>
+
+        <a
+          href="/auth/google/login"
+          class="block w-full text-center rounded-xl border border-slate-300 bg-white py-2.5 font-medium hover:bg-slate-100"
+        >
+          Continue with Google
+        </a>
+
+        <p class="text-sm text-slate-600 mt-5">
+          Already have an account?
+          <a href="/login-page" class="text-brand-600 hover:text-brand-700 font-medium">Sign in</a>
+        </p>
+
+        <p id="msg" class="mt-4 text-sm"></p>
+      </section>
+
+      <section class="bg-gradient-to-br from-brand-50 to-white border border-slate-200 rounded-2xl p-8 shadow-sm">
+        <h2 class="text-xl font-semibold">Why this app is portfolio-ready</h2>
+        <ul class="mt-4 space-y-2 text-slate-700 text-sm">
+          <li>Multiple auth styles in one product</li>
+          <li>Practical CRUD use-cases for tasks and notes</li>
+          <li>Role/provider-aware login behavior</li>
+          <li>Professional developer-grade API structure</li>
+        </ul>
+        <a href="/" class="inline-block mt-6 text-brand-600 hover:text-brand-700 font-medium">Back to home</a>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    function togglePasswordVisibility(inputId, buttonId) {
+    const input = document.getElementById(inputId);
+    const button = document.getElementById(buttonId);
+    if (!input || !button) return;
+    const isHidden = input.type === "password";
+    input.type = isHidden ? "text" : "password";
+    button.textContent = isHidden ? "Hide" : "Show";
+  }
+    const msg = document.getElementById("msg");
+
+    function setMessage(text, isError = false) {
+      msg.textContent = text;
+      msg.className = isError ? "mt-4 text-sm text-red-600" : "mt-4 text-sm text-emerald-600";
+    }
+
+    document.getElementById("signupForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const payload = {
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value
+      };
+
+      try {
+        const res = await fetch("/auth/signup", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || "Signup failed");
+
+        setMessage("Account created successfully. Redirecting to login...");
+        setTimeout(() => {
+          window.location.href = "/login-page";
+        }, 800);
+      } catch (err) {
+        setMessage(err.message || "Signup failed", true);
+      }
+    });
+    
+  </script>
+</body>
+</html>

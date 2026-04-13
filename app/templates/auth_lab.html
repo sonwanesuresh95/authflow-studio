@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - AuthFlow Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: "#f3f6ff",
+              100: "#e8eeff",
+              500: "#4f6ef7",
+              600: "#3f5ce0",
+              700: "#334bb8"
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50/40 to-white text-slate-800">
+  <main id="appShell" class="max-w-7xl mx-auto px-6 py-10 hidden">
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-7">
+      <div>
+        <h1 class="text-2xl md:text-3xl font-bold tracking-tight">AuthFlow Studio</h1>
+        <p class="text-slate-600 mt-1">Manage tasks and notes with secure authentication.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="/" class="rounded-xl border border-slate-300 bg-white/80 px-4 py-2 text-sm font-medium hover:bg-slate-100 transition-colors">
+          Home
+        </a>
+        <button onclick="logout()" class="rounded-xl bg-gradient-to-r from-slate-800 to-slate-700 text-white px-4 py-2 text-sm font-medium hover:from-slate-900 hover:to-slate-800 transition-all">
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <section class="grid lg:grid-cols-3 gap-4 mb-7">
+      <div class="bg-white/90 backdrop-blur border border-slate-200/80 rounded-2xl p-5 shadow-[0_10px_30px_-12px_rgba(15,23,42,0.18)]">
+        <div class="h-1.5 w-14 rounded-full bg-gradient-to-r from-brand-500 to-indigo-500 mb-4"></div>
+        <h2 class="font-semibold">Account</h2>
+        <p class="text-sm text-slate-600 mt-2">Logged-in user:</p>
+        <p id="userEmail" class="text-sm font-medium mt-1">Loading...</p>
+      </div>
+
+      <div class="bg-white/90 backdrop-blur border border-slate-200/80 rounded-2xl p-5 shadow-[0_10px_30px_-12px_rgba(15,23,42,0.18)] lg:col-span-2">
+        <div class="h-1.5 w-14 rounded-full bg-gradient-to-r from-brand-500 to-indigo-500 mb-4"></div>
+        <h2 class="font-semibold">Login Method</h2>
+        <p class="text-sm text-slate-600 mt-2">Authenticated via:</p>
+        <span id="authModeBadge" class="inline-flex items-center mt-3 text-xs rounded-full bg-brand-50 text-brand-700 border border-brand-100 px-3 py-1 font-medium">
+          Loading...
+        </span>
+      </div>
+    </section>
+
+    <section class="grid lg:grid-cols-2 gap-6">
+      <div class="bg-white/90 backdrop-blur border border-slate-200/80 rounded-2xl p-5 shadow-[0_10px_30px_-12px_rgba(15,23,42,0.18)]">
+        <div class="h-1.5 w-14 rounded-full bg-gradient-to-r from-brand-500 to-indigo-500 mb-4"></div>
+        <h2 class="text-lg font-semibold mb-3">Tasks</h2>
+
+        <form id="taskForm" class="grid gap-3 mb-4">
+          <input id="taskTitle" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white" placeholder="Task title" required />
+          <select id="taskStatus" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white">
+            <option value="todo">todo</option>
+            <option value="in_progress">in_progress</option>
+            <option value="done">done</option>
+          </select>
+          <button class="rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 text-white py-2.5 font-semibold hover:from-brand-700 hover:to-indigo-700 transition-all duration-200 shadow-[0_8px_20px_-8px_rgba(79,110,247,0.65)]">
+            Add Task
+          </button>
+        </form>
+
+        <button onclick="loadTasks()" class="mb-3 rounded-xl border border-slate-300 bg-white/80 px-3 py-2 text-sm font-medium hover:bg-slate-100 transition-colors">
+          Refresh Tasks
+        </button>
+
+        <div id="tasksList" class="space-y-2 text-sm"></div>
+      </div>
+
+      <div class="bg-white/90 backdrop-blur border border-slate-200/80 rounded-2xl p-5 shadow-[0_10px_30px_-12px_rgba(15,23,42,0.18)]">
+        <div class="h-1.5 w-14 rounded-full bg-gradient-to-r from-brand-500 to-indigo-500 mb-4"></div>
+        <h2 class="text-lg font-semibold mb-3">Notes</h2>
+
+        <form id="noteForm" class="grid gap-3 mb-4">
+          <input id="noteTitle" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white" placeholder="Note title" required />
+          <textarea id="noteContent" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white" rows="4" placeholder="Note content"></textarea>
+          <button class="rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 text-white py-2.5 font-semibold hover:from-brand-700 hover:to-indigo-700 transition-all duration-200 shadow-[0_8px_20px_-8px_rgba(79,110,247,0.65)]">
+            Add Note
+          </button>
+        </form>
+
+        <button onclick="loadNotes()" class="mb-3 rounded-xl border border-slate-300 bg-white/80 px-3 py-2 text-sm font-medium hover:bg-slate-100 transition-colors">
+          Refresh Notes
+        </button>
+
+        <div id="notesList" class="space-y-2 text-sm"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const userEmailEl = document.getElementById("userEmail");
+    const tasksList = document.getElementById("tasksList");
+    const notesList = document.getElementById("notesList");
+    const authModeBadge = document.getElementById("authModeBadge");
+
+    function getAuthMode() {
+      return localStorage.getItem("auth_mode") || "session";
+    }
+
+    function getJwtToken() {
+      return localStorage.getItem("jwt_access_token") || "";
+    }
+
+    function setAuthModeBadge(loginMethod) {
+      const labelMap = {
+        session: "Password + Session",
+        jwt: "Password + JWT",
+        google: "Google OAuth (Session)"
+      };
+      authModeBadge.textContent = labelMap[loginMethod] || "Unknown";
+    }
+
+    async function api(url, method = "GET", body = null, auth = true) {
+      const headers = { "Content-Type": "application/json" };
+
+      if (auth && getAuthMode() === "jwt" && getJwtToken()) {
+        headers["Authorization"] = `Bearer ${getJwtToken()}`;
+      }
+
+      const res = await fetch(url, {
+        method,
+        headers,
+        body: body ? JSON.stringify(body) : null
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || `Request failed (${res.status})`);
+      }
+      return data;
+    }
+
+    async function ensureAuthenticated() {
+      const meRes = await fetch("/auth/me");
+      if (meRes.ok) return true;
+
+      const token = getJwtToken();
+      if (token) {
+        const jwtRes = await fetch("/auth/jwt/protected", {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (jwtRes.ok) return true;
+      }
+
+      window.location.href = "/login";
+      return false;
+    }
+
+    async function loadCurrentUser() {
+      try {
+        if (getAuthMode() === "session") {
+          const me = await api("/auth/me");
+          userEmailEl.textContent = me.user_email || "Unknown";
+          return;
+        }
+
+        if (getAuthMode() === "jwt") {
+          const protectedData = await api("/auth/jwt/protected");
+          userEmailEl.textContent = protectedData.user_email || "Unknown";
+          return;
+        }
+      } catch {
+        userEmailEl.textContent = "Unknown";
+      }
+    }
+
+    async function loadTasks() {
+      try {
+        const tasks = await api("/tasks/");
+        tasksList.innerHTML = "";
+
+        if (!tasks.length) {
+          tasksList.innerHTML = `<p class="text-slate-500">No tasks yet.</p>`;
+          return;
+        }
+
+        tasks.forEach((t) => {
+          const row = document.createElement("div");
+          row.className = "border border-slate-200/80 bg-white rounded-xl p-3 flex items-center justify-between gap-2 shadow-sm hover:shadow-md transition-shadow";
+          row.innerHTML = `
+            <div>
+              <p class="font-medium">${t.title}</p>
+              <span class="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 mt-1">Status: ${t.status}</span>
+            </div>
+            <div class="flex gap-2">
+            <button
+                class="text-xs rounded-lg border border-slate-300 bg-white px-2 py-1 hover:bg-slate-100"
+                onclick='editTask(${t.id}, ${JSON.stringify(t.title)}, ${JSON.stringify(t.status)})'>
+                Edit
+            </button>
+            <button
+                class="text-xs rounded-lg border border-slate-300 bg-white px-2 py-1 hover:bg-slate-100"
+                onclick="deleteTask(${t.id})">
+                Delete
+            </button>
+            </div>
+          `;
+          tasksList.appendChild(row);
+        });
+      } catch (e) {
+        tasksList.innerHTML = `<p class="text-red-600 text-sm">${e.message}</p>`;
+      }
+    }
+
+    async function loadNotes() {
+      try {
+        const notes = await api("/notes/");
+        notesList.innerHTML = "";
+
+        if (!notes.length) {
+          notesList.innerHTML = `<p class="text-slate-500">No notes yet.</p>`;
+          return;
+        }
+
+        notes.forEach((n) => {
+          const row = document.createElement("div");
+          row.className = "border border-slate-200/80 bg-white rounded-xl p-3 flex items-start justify-between gap-2 shadow-sm hover:shadow-md transition-shadow";
+          row.innerHTML = `
+            <div>
+              <p class="font-medium">${n.title}</p>
+              <p class="text-xs text-slate-500 mt-1">${n.content || ""}</p>
+            </div>
+            <div class="flex gap-2">
+            <button
+                class="text-xs rounded-lg border border-slate-300 bg-white px-2 py-1 hover:bg-slate-100"
+                onclick='editNote(${n.id}, ${JSON.stringify(n.title)}, ${JSON.stringify(n.content || "")})'>
+                Edit
+            </button>
+            <button
+                class="text-xs rounded-lg border border-slate-300 bg-white px-2 py-1 hover:bg-slate-100"
+                onclick="deleteNote(${n.id})">
+                Delete
+            </button>
+            </div>
+          `;
+          notesList.appendChild(row);
+        });
+      } catch (e) {
+        notesList.innerHTML = `<p class="text-red-600 text-sm">${e.message}</p>`;
+      }
+    }
+
+    async function deleteTask(id) {
+      try {
+        await api(`/tasks/${id}`, "DELETE");
+        await loadTasks();
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    async function editTask(id, currentTitle, currentStatus) {
+  const newTitle = prompt("Update task title:", currentTitle);
+  if (newTitle === null) return;
+
+  const newStatus = prompt("Update task status (todo/in_progress/done):", currentStatus);
+  if (newStatus === null) return;
+
+  try {
+    await api(`/tasks/${id}`, "PUT", {
+      title: newTitle.trim() || currentTitle,
+      status: newStatus.trim() || currentStatus
+    });
+    await loadTasks();
+  } catch (e) {
+    alert(e.message);
+  }
+}
+
+async function editNote(id, currentTitle, currentContent) {
+  const newTitle = prompt("Update note title:", currentTitle);
+  if (newTitle === null) return;
+
+  const newContent = prompt("Update note content:", currentContent || "");
+  if (newContent === null) return;
+
+  try {
+    await api(`/notes/${id}`, "PUT", {
+      title: newTitle.trim() || currentTitle,
+      content: newContent
+    });
+    await loadNotes();
+  } catch (e) {
+    alert(e.message);
+  }
+}
+
+    async function deleteNote(id) {
+      try {
+        await api(`/notes/${id}`, "DELETE");
+        await loadNotes();
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    async function editTask(id, currentTitle, currentStatus) {
+  const newTitle = prompt("Update task title:", currentTitle);
+  if (newTitle === null) return;
+
+  const newStatus = prompt("Update task status (todo/in_progress/done):", currentStatus);
+  if (newStatus === null) return;
+
+  try {
+    await api(`/tasks/${id}`, "PUT", {
+      title: newTitle.trim() || currentTitle,
+      status: newStatus.trim() || currentStatus
+    });
+    await loadTasks();
+  } catch (e) {
+    alert(e.message);
+  }
+}
+
+async function editNote(id, currentTitle, currentContent) {
+  const newTitle = prompt("Update note title:", currentTitle);
+  if (newTitle === null) return;
+
+  const newContent = prompt("Update note content:", currentContent || "");
+  if (newContent === null) return;
+
+  try {
+    await api(`/notes/${id}`, "PUT", {
+      title: newTitle.trim() || currentTitle,
+      content: newContent
+    });
+    await loadNotes();
+  } catch (e) {
+    alert(e.message);
+  }
+}
+
+    async function logout() {
+      try {
+        await fetch("/auth/logout", { method: "POST" });
+      } finally {
+        localStorage.removeItem("jwt_access_token");
+        localStorage.removeItem("auth_mode");
+        localStorage.removeItem("login_method");
+        window.location.href = "/login";
+      }
+    }
+
+    document.getElementById("taskForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("taskTitle").value.trim();
+      const status = document.getElementById("taskStatus").value;
+      if (!title) return;
+
+      try {
+        await api("/tasks/", "POST", { title, status });
+        document.getElementById("taskTitle").value = "";
+        document.getElementById("taskStatus").value = "todo";
+        await loadTasks();
+      } catch (e2) {
+        alert(e2.message);
+      }
+    });
+
+    document.getElementById("noteForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("noteTitle").value.trim();
+      const content = document.getElementById("noteContent").value;
+      if (!title) return;
+
+      try {
+        await api("/notes/", "POST", { title, content });
+        document.getElementById("noteTitle").value = "";
+        document.getElementById("noteContent").value = "";
+        await loadNotes();
+      } catch (e2) {
+        alert(e2.message);
+      }
+    });
+
+    (async function init() {
+      const ok = await ensureAuthenticated();
+      if (!ok) return;
+
+      const params = new URLSearchParams(window.location.search);
+      const loginMethodFromQuery = params.get("login_method");
+      if (loginMethodFromQuery) {
+        localStorage.setItem("login_method", loginMethodFromQuery);
+      }
+
+      const loginMethod = localStorage.getItem("login_method") || getAuthMode();
+      setAuthModeBadge(loginMethod);
+
+      document.getElementById("appShell").classList.remove("hidden");
+
+      await loadCurrentUser();
+      await loadTasks();
+      await loadNotes();
+    })();
+  </script>
+</body>
+</html>
